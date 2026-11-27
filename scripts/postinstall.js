@@ -1,7 +1,7 @@
 /**
  * Post-install hook (npm `postinstall`).
  *
- * Fifteen conditional steps, each skipped when its target is absent so the hook is a no-op where the
+ * Sixteen conditional steps, each skipped when its target is absent so the hook is a no-op where the
  * piece is missing (the Docker builder stage copies package*.json long before any source):
  *
  *   1. `npm ci` inside dashboard/ when dashboard/ exists: the dashboard carries its own lockfile and
@@ -41,6 +41,9 @@
  *      event buffer keeps every group update, history sync lid to phone pair and RSVP it holds.
  *  15. `node scripts/patch-wwebjs-puppeteer.js` when present. Browser teardown must use the
  *      connected getter required by Puppeteer 25; an unknown source shape aborts the install.
+ *  16. `node scripts/patch-wwebjs-login-socket.js` when present. A logged-out WhatsApp Web
+ *      /login/ page no longer exposes WAWebSocketModel.Socket, so the auth wait reads
+ *      WAWebBackendEventBus instead; an unknown source shape aborts the install.
  *
  * Structured with pure planning + injectable spawn, so the spec (scripts/postinstall.spec.js,
  * node:test) exercises every branch without a real npm run.
@@ -207,6 +210,15 @@ function planSteps(root, env = process.env) {
       name: 'whatsapp-web.js Puppeteer compatibility (scripts/patch-wwebjs-puppeteer.js)',
       command: process.execPath,
       args: [puppeteerPatcher],
+      options: { stdio: 'inherit', cwd: root, env: cleanEnv },
+    });
+  }
+  const loginSocketPatcher = path.join(root, 'scripts', 'patch-wwebjs-login-socket.js');
+  if (fs.existsSync(loginSocketPatcher)) {
+    steps.push({
+      name: 'whatsapp-web.js login socket (scripts/patch-wwebjs-login-socket.js)',
+      command: process.execPath,
+      args: [loginSocketPatcher],
       options: { stdio: 'inherit', cwd: root, env: cleanEnv },
     });
   }

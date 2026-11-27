@@ -39,6 +39,7 @@ const EXPECTED_PATCHER_ORDER = [
   'patch-baileys-status-ack.js',
   'patch-baileys-event-buffer.js',
   'patch-wwebjs-puppeteer.js',
+  'patch-wwebjs-login-socket.js',
 ];
 
 /** Bare temp dir optionally holding a dashboard/ and/or the patch scripts. */
@@ -175,7 +176,9 @@ test('planSteps: dashboard and all patchers run in stable order', () => {
     assert.equal(step.command, process.execPath);
     assert.deepEqual(
       step.args.slice(1),
-      path.basename(step.args[0]) === 'patch-wwebjs-puppeteer.js' ? [] : ['--best-effort'],
+      ['patch-wwebjs-puppeteer.js', 'patch-wwebjs-login-socket.js'].includes(path.basename(step.args[0]))
+        ? []
+        : ['--best-effort'],
     );
   }
 });

@@ -7,7 +7,7 @@ import * as path from 'path';
  * The patches are applied two ways, and only one of them is loud. The Docker production stage runs
  * every patcher WITHOUT `--best-effort`, so an unrecognised source shape fails the image build. A
  * source install runs them through `scripts/postinstall.js` WITH `--best-effort`, except the Puppeteer
- * transform, which aborts the install on a shape it does not recognise. Under `--best-effort` a patcher
+ * transform and the login-socket transform, which abort the install on a shape they do not recognise. Under `--best-effort` a patcher
  * that cannot apply prints one line into a long `npm install` transcript and the install still
  * succeeds. The operator then runs a tree that is missing a fix, and the symptom arrives later as
  * exactly the opaque failure the patch existed to remove: an unnamed 500, a send that reports no
